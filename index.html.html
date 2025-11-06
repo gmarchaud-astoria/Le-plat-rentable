@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Le plat rentable</title>
+
+  <!-- Polices : Federo (titres) + Montserrat (texte) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Federo&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg:#FAFAFA;
+      --card:#FFFFFF;
+      --ink:#333333;
+      --muted:#6b7280;
+      --primary:#2563eb;
+      --ok:#4CAF50;
+      --warn:#FFA726;
+      --bad:#E53935;
+      --ring:#e5e7eb;
+      --shadow: 0 6px 20px rgba(0,0,0,.08);
+      --radius:18px;
+    }
+
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background:var(--bg);
+      color:var(--ink);
+      font-family:'Montserrat',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+      line-height:1.45;
+    }
+
+    /* Titres en Federo */
+    h1,h2,h3,.title-font{font-family:'Federo',serif; letter-spacing:.3px;}
+    h1{font-size:clamp(28px,4vw,42px); margin:.2rem 0 1rem;}
+    h2{font-size:clamp(20px,2.4vw,28px); margin:1.2rem 0 .6rem;}
+    h3{font-size:clamp(18px,2vw,22px); margin:1rem 0 .4rem;}
+
+    .container{max-width:1100px; margin-inline:auto; padding:24px;}
+    .hero{
+      background:linear-gradient(180deg,#fff, #f6f8ff);
+      border:1px solid var(--ring);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:24px;
+    }
+
+    .grid{display:grid; grid-template-columns:1fr; gap:18px;}
+    @media(min-width:960px){ .grid{ grid-template-columns: 1.2fr .8fr; } }
+
+    .card{
+      background:var(--card);
+      border:1px solid var(--ring);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:18px;
+    }
+
+    .row{display:flex; gap:12px; align-items:center; flex-wrap:wrap;}
+    .row > *{flex:1 1 auto;}
+    .muted{color:var(--muted); font-size:.95rem;}
+    .tag{display:inline-flex; align-items:center; gap:6px; padding:.25rem .55rem; border-radius:10px; background:#f1f5f9; color:#0f172a; font-size:.8rem;}
+
+    label{font-weight:600; font-size:.92rem;}
+    input,select,button,textarea{font-family:inherit; font-size:1rem;}
+    input[type="number"], input[type="text"], select{
+      width:100%; box-sizing:border-box; padding:10px 12px;
+      border:1px solid var(--ring); border-radius:12px; background:white; outline:none;
+    }
+    input:focus, select:focus, textarea:focus{box-shadow:0 0 0 4px #dbeafe; border-color:#93c5fd;}
+    button{cursor:pointer; border:1px solid #d1d5db; background:white; padding:10px 14px; border-radius:12px; font-weight:600;}
+    .btn-primary{background:var(--primary); color:white; border-color:transparent;}
+    .btn-ghost{background:#f8fafc;}
+
+    table{width:100%; border-collapse:collapse; font-size:.98rem;}
+    th,td{ text-align:left; padding:10px 8px; border-bottom:1px solid #eef2f7; vertical-align:middle; }
+    th{font-size:.85rem; text-transform:uppercase; letter-spacing:.04em; color:#475569;}
+    tfoot td{font-weight:700;}
+
+    .gauge{ height:12px; border-radius:999px; background:#e5e7eb; position:relative; overflow:hidden; }
+    .gauge > span{position:absolute; top:0; left:0; height:100%; width:0%; background:var(--bad); transition:width .35s ease, background .35s ease;}
+    .kpis{display:grid; grid-template-columns:repeat(2,1fr); gap:12px;}
+    .kpi{ border:1px dashed #e5e7eb; border-radius:14px; padding:12px 14px; background:#fff; }
+    .kpi .value{font-weight:800; font-size:1.2rem;}
+    .kpi .label{color:var(--muted); font-size:.85rem;}
+
+    .issues li{margin:.25rem 0;}
+    .advice li{margin:.3rem 0;}
+    .ok{color:var(--ok);} .warn{color:var(--warn);} .bad{color:var(--bad);}
+
+    .summary pre{
+      background:#0b1220; color:#e5e7eb; padding:14px; border-radius:12px; overflow:auto;
+      font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+      font-size:.92rem;
+    }
+
+    .footer-note{font-size:.85rem; color:#64748b;}
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;}
+  </style>
+</head>
+<body>
+  <div class="container">
+   <header class="hero">
+  <div>
+    <h1>Le plat rentable</h1>
+    <p class="tag" style="margin:6px 0 0; display:inline-block;">Plat&nbsp;: Poulet à la crème de parmesan</p>
+
+    <p class="muted" style="margin-top:10px;">
+      Objectif&nbsp;: <strong>maîtriser les calculs économiques essentiels</strong> pour piloter la rentabilité.
+      Ratio matière cible&nbsp;: <span id="targetRatioLabel" class="tag">28&nbsp;%</span>
+    </p>
+
+    <!-- Contexte -->
+    <h3>Contexte</h3>
+    <p class="muted">
+      Vous êtes chef(fe) de cuisine dans un bistrot de quartier. Vous devez finaliser la fiche technique du
+      <strong>poulet à la crème de parmesan</strong> pour garantir la marge du restaurant. Chaque ingrédient ajouté
+      impacte le coût matière et donc le ratio.
+    </p>
+
+    <!-- Consigne -->
+    <h3>Consigne</h3>
+    <p class="muted">
+      Ajoutez les ingrédients nécessaires, saisissez des quantités réalistes et vérifiez le coût unitaire.
+      Ajustez, si besoin, le grammage ou le prix de vente pour atteindre un ratio matière proche de
+      <strong>28&nbsp;%</strong>. Suivez les retours instantanés pour corriger vos choix.
+    </p>
+  </div>
+</header>
+
+
+    <section class="grid" aria-label="Aire d’exercice">
+      <!-- Colonne gauche : construction de la fiche -->
+      <div class="card" id="builder">
+        <h2>1) Construisez la fiche technique</h2>
+
+        <div class="row" role="group" aria-label="Ajout d’ingrédients">
+          <div style="min-width:220px;">
+            <label for="ingredientPicker">Ajouter un ingrédient</label>
+            <select id="ingredientPicker" aria-label="Sélection ingrédient"></select>
+          </div>
+          <button id="addIngredientBtn" class="btn-primary" aria-label="Ajouter l’ingrédient sélectionné">Ajouter</button>
+          <button id="resetBtn" class="btn-ghost" aria-label="Réinitialiser la fiche">Réinitialiser</button>
+        </div>
+
+        <div class="row" style="margin-top:10px;">
+          <div style="max-width:200px;">
+            <label for="priceInput">Prix de vente</label>
+            <input id="priceInput" type="number" step="0.01" min="0" inputmode="decimal" value="10.50" aria-describedby="priceHelp">
+          </div>
+          <div style="max-width:160px;">
+            <label for="priceMode">Mode</label>
+            <select id="priceMode" aria-label="Prix HT ou TTC">
+              <option value="HT" selected>HT</option>
+              <option value="TTC">TTC</option>
+            </select>
+          </div>
+          <div style="max-width:160px;">
+            <label for="vatInput">TVA (%)</label>
+            <input id="vatInput" type="number" step="0.1" min="0" value="10">
+          </div>
+        </div>
+        <p id="priceHelp" class="muted" style="margin-top:6px;">Si vous saisissez un prix TTC, la TVA est automatiquement retirée pour le calcul du ratio.</p>
+
+        <div style="overflow:auto; margin-top:12px;">
+          <table aria-label="Table des ingrédients">
+            <thead>
+              <tr>
+                <th style="width:22%">Ingrédient</th>
+                <th style="width:18%">Quantité</th>
+                <th style="width:18%">Unité</th>
+                <th style="width:18%">Coût unitaire</th>
+                <th style="width:14%">Coût portion</th>
+                <th style="width:10%"></th>
+              </tr>
+            </thead>
+            <tbody id="ingredientsBody"></tbody>
+            <tfoot>
+              <tr>
+                <td colspan="4" style="text-align:right;">Coût matière total</td>
+                <td id="costTotalCell" style="font-weight:800;">0,00&nbsp;€</td>
+                <td></td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Colonne droite : indicateurs & feedback -->
+      <aside class="card" id="panel">
+        <h2>2) Suivez le ratio en temps réel</h2>
+        <div class="kpis" role="group" aria-label="Indicateurs">
+          <div class="kpi">
+            <div class="label">Coût matière total (€/portion)</div>
+            <div class="value" id="kpiCost">0,00&nbsp;€</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Prix de vente HT</div>
+            <div class="value" id="kpiPriceHT">0,00&nbsp;€</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Ratio matière</div>
+            <div class="value" id="kpiRatio">0,0&nbsp;%</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Écart vs cible</div>
+            <div class="value" id="kpiDelta">0,0&nbsp;pt</div>
+          </div>
+        </div>
+
+        <div style="margin:14px 0 8px;" aria-hidden="true">
+          <div class="gauge" title="Jauge du ratio matière">
+            <span id="gaugeFill" style="width:0%"></span>
+          </div>
+          <div class="row" style="justify-content:space-between; margin-top:6px;">
+            <small class="muted">0&nbsp;%</small>
+            <small class="muted"><span id="gaugeTarget">28</span>&nbsp;% cible</small>
+            <small class="muted">60&nbsp;%</small>
+          </div>
+        </div>
+
+        <div class="card" style="padding:12px; border:1px solid #e2e8f0; background:#fcfcff">
+          <h3>Conseils instantanés</h3>
+          <ul id="adviceList" class="advice" aria-live="polite">
+            <li class="muted">Commencez par ajouter les ingrédients et leurs quantités.</li>
+          </ul>
+        </div>
+
+        <div class="card" style="padding:12px; margin-top:10px;">
+          <h3>Points à vérifier</h3>
+          <ul id="issuesList" class="issues" aria-live="polite"></ul>
+        </div>
+
+        <div class="row" style="margin-top:12px;">
+          <button id="validateBtn" class="btn-primary">Valider ma fiche</button>
+          <button id="quickActionsBtn" class="btn-ghost">Actions rapides</button>
+        </div>
+      </aside>
+    </section>
+
+    <section class="card summary" id="summaryCard" style="display:none;">
+      <h2>3) Synthèse & scoring</h2>
+      <div class="row">
+        <div class="kpi" style="flex:0 0 220px;">
+          <div class="label">Score</div>
+          <div class="value" id="scoreValue">—</div>
+        </div>
+        <div class="kpi" style="flex:0 0 220px;">
+          <div class="label">Statut</div>
+          <div class="value" id="statusValue">—</div>
+        </div>
+      </div>
+
+      <h3>Détail des calculs</h3>
+      <pre id="detailPre"></pre>
+      <p class="footer-note">Astuce : testez les “Actions rapides” pour simuler une baisse de grammage ciblée ou un ajustement de prix de vente.</p>
+    </section>
+
+    <footer class="container" style="padding-inline:0;">
+      <p class="footer-note">© Astoria – Académie • Activité pédagogique “Le plat rentable”.</p>
+    </footer>
+  </div>
+
+  <script>
+    /**********************
+     * Données & paramètres
+     **********************/
+    const SETTINGS = {
+      target_ratio_pct: 28.0,
+      tolerance_pct: 0.5,
+      vat_pct_default: 10,
+      currency: "EUR"
+    };
+
+    const CATALOG = [
+      { id:"pates",    label:"Pâtes",     unit_cost:{value:1.80, per:"kg"}, target_qty:{value:0.12, unit:"kg"}, bounds:[0.10,0.14], required:true },
+      { id:"poulet",   label:"Poulet",    unit_cost:{value:8.00, per:"kg"}, target_qty:{value:0.08, unit:"kg"}, bounds:[0.06,0.10], required:true },
+      { id:"creme",    label:"Crème",     unit_cost:{value:3.20, per:"L"},  target_qty:{value:0.06, unit:"L"},  bounds:[0.04,0.08], required:true },
+      { id:"parmesan", label:"Parmesan",  unit_cost:{value:16.00,per:"kg"}, target_qty:{value:0.012,unit:"kg"}, bounds:[0.008,0.015],required:true },
+      { id:"basilic",  label:"Basilic",   unit_cost:{value:12.00,per:"kg"}, target_qty:{value:0.001,unit:"kg"}, bounds:[0,0.003], required:false }
+    ];
+
+    /**********************
+     * Utilitaires format
+     **********************/
+    const fmtEUR = (n)=> (n||0).toLocaleString('fr-FR',{style:'currency',currency:'EUR',minimumFractionDigits:2,maximumFractionDigits:2});
+    const fmtPct = (n)=> `${(n||0).toFixed(1).replace('.',',')} %`;
+    const clamp = (x,min,max)=> Math.max(min, Math.min(max, x));
+    function debounce(fn, wait=300){ let t; return (...args)=>{ clearTimeout(t); t=setTimeout(()=>fn.apply(this,args), wait); }; }
+
+    /**********************
+     * Conversion unités
+     **********************/
+    // Normalisation : kg / L / piece
+    function toUnitBase(qty, unit, per){
+      if (!isFinite(qty)) return 0;
+      if (per === 'kg'){
+        if (unit === 'g') return qty / 1000;
+        if (unit === 'kg') return qty;
+      }
+      if (per === 'L'){
+        if (unit === 'ml') return qty / 1000;
+        if (unit === 'L') return qty;
+      }
+      if (per === 'piece'){
+        if (unit === 'piece') return qty;
+      }
+      return qty; // fallback
+    }
+    function defaultUnitsFor(per){
+      if (per==='kg') return ['g','kg'];
+      if (per==='L')  return ['ml','L'];
+      return ['piece'];
+    }
+
+    /**********************
+     * État dynamique
+     **********************/
+    const state = { rows: [] }; // {id, qty, unit, unitCost, per}
+
+    function init(){
+      document.getElementById('targetRatioLabel').textContent = `${SETTINGS.target_ratio_pct.toString().replace('.',',')} %`;
+      document.getElementById('gaugeTarget').textContent = SETTINGS.target_ratio_pct.toFixed(0);
+
+      // Remplir sélecteur d’ingrédients
+      const picker = document.getElementById('ingredientPicker');
+      CATALOG.forEach(item=>{
+        const opt = document.createElement('option');
+        opt.value = item.id;
+        opt.textContent = `${item.label} — ${fmtEUR(item.unit_cost.value)} / ${item.unit_cost.per}`;
+        picker.appendChild(opt);
+      });
+
+      // Ajout auto des "required"
+      CATALOG.filter(x=>x.required).forEach(addRowFromId);
+
+      // Boutons & entrées
+      document.getElementById('addIngredientBtn').addEventListener('click', ()=>{
+        const id = picker.value; addRowFromId(id, true);
+      });
+      document.getElementById('resetBtn').addEventListener('click', ()=>{
+        state.rows.length = 0;
+        renderTable();
+        CATALOG.filter(x=>x.required).forEach(addRowFromId);
+      });
+
+      ['priceInput','priceMode','vatInput'].forEach(id=>{
+        document.getElementById(id).addEventListener('input', debounce(recompute));
+      });
+      document.getElementById('vatInput').value = SETTINGS.vat_pct_default;
+
+      document.getElementById('validateBtn').addEventListener('click', onValidate);
+      document.getElementById('quickActionsBtn').addEventListener('click', runQuickActions);
+
+      recompute();
+    }
+
+    // Quantités “presque justes”
+    function jitterBase(targetBase, bounds, pct = 0.15) {
+      const [min, max] = bounds || [0, Infinity];
+      let v = targetBase, tries = 0;
+      do {
+        const r = (Math.random() * 2 - 1) * pct; // -pct..+pct
+        v = targetBase * (1 + r);
+        v = Math.max(min ?? 0, Math.min(max ?? Infinity, v));
+        tries++;
+      } while (Math.abs(v - targetBase) < targetBase * 0.01 && tries < 10);
+      return v;
+    }
+    function baseToDisplay(base, per) {
+      if (per === 'kg') return { qty: Math.max(0, Math.round((base * 1000) / 5) * 5), unit: 'g' };
+      if (per === 'L')  return { qty: Math.max(0, Math.round((base * 1000) / 5) * 5), unit: 'ml' };
+      return { qty: Math.max(0, Math.round(base)), unit: 'piece' };
+    }
+
+    function addRowFromId(id, focus = false) {
+      if (!id) return;
+      const item = CATALOG.find(x => x.id === id);
+      if (!item) return;
+
+      // éviter doublon
+      const already = state.rows.find(r => r.id === id);
+      if (already) { flashRow(already._rowEl); return; }
+
+      // quantité “presque juste”
+      const baseTarget = item.target_qty.value;
+      const baseJitter = jitterBase(baseTarget, item.bounds, 0.15);
+      const disp = baseToDisplay(baseJitter, item.unit_cost.per);
+
+      const row = {
+        id: item.id,
+        label: item.label,
+        qty: disp.qty,
+        unit: disp.unit,
+        unitCost: item.unit_cost.value,
+        per: item.unit_cost.per,
+        required: !!item.required,
+        bounds: item.bounds || [0, Infinity]
+      };
+
+      state.rows.push(row);
+      renderTable();
+      if (focus && row._qtyEl) row._qtyEl.focus();
+    }
+
+    function flashRow(tr){
+      if (!tr) return;
+      tr.style.outline='3px solid #bfdbfe';
+      setTimeout(()=>{ tr.style.outline=''; }, 500);
+    }
+
+    /**********************
+     * Rendu du tableau
+     **********************/
+    function renderTable(){
+      const tbody = document.getElementById('ingredientsBody');
+      tbody.innerHTML = '';
+      state.rows.forEach((r, idx)=>{
+        const tr = document.createElement('tr');
+
+        const tdName = document.createElement('td');
+        tdName.innerHTML = `${r.label}${r.required? ' <span class="tag">Obligatoire</span>':''}`;
+        tr.appendChild(tdName);
+
+        const tdQty = document.createElement('td');
+        const inQty = document.createElement('input');
+        inQty.type='number'; inQty.step='0.001'; inQty.inputMode='decimal'; inQty.min='0';
+        inQty.value = r.qty;
+        inQty.addEventListener('input', debounce(()=>{ r.qty = +inQty.value; recompute(); }));
+        tdQty.appendChild(inQty);
+        tr.appendChild(tdQty);
+
+        const tdUnit = document.createElement('td');
+        const selUnit = document.createElement('select');
+        defaultUnitsFor(r.per).forEach(u=>{ const o=document.createElement('option'); o.value=u; o.textContent=u; selUnit.appendChild(o); });
+        selUnit.value = r.unit;
+        selUnit.addEventListener('input', ()=>{ r.unit = selUnit.value; recompute(); });
+        tdUnit.appendChild(selUnit);
+        tr.appendChild(tdUnit);
+
+        const tdCost = document.createElement('td');
+        const costWrap = document.createElement('div'); costWrap.className='row';
+        const inCost = document.createElement('input'); inCost.type='number'; inCost.step='0.01'; inCost.min='0'; inCost.value=r.unitCost;
+        inCost.addEventListener('input', debounce(()=>{ r.unitCost = +inCost.value; recompute(); }));
+        const perLbl = document.createElement('div'); perLbl.style.minWidth='80px'; perLbl.className='muted'; perLbl.textContent=`€/ ${r.per}`;
+        costWrap.appendChild(inCost); costWrap.appendChild(perLbl);
+        tdCost.appendChild(costWrap);
+        tr.appendChild(tdCost);
+
+        const tdPortion = document.createElement('td');
+        tdPortion.id = `cost_${r.id}`;
+        tdPortion.textContent = fmtEUR(0);
+        tr.appendChild(tdPortion);
+
+        const tdDel = document.createElement('td');
+        const btnDel = document.createElement('button');
+        btnDel.textContent='Retirer';
+        btnDel.addEventListener('click', ()=>{
+          const atLeastOneRequired = state.rows.filter(x=>x.required).length;
+          if (r.required && atLeastOneRequired<=1){
+            alert("Vous ne pouvez pas retirer tous les ingrédients obligatoires.");
+            return;
+          }
+          state.rows.splice(idx,1); renderTable(); recompute();
+        });
+        tdDel.appendChild(btnDel);
+        tr.appendChild(tdDel);
+
+        // refs
+        r._rowEl = tr; r._qtyEl = inQty;
+        tbody.appendChild(tr);
+      });
+      recompute();
+    }
+
+    /**********************
+     * Calculs principaux
+     **********************/
+    function currentPriceHT(){
+      const mode = document.getElementById('priceMode').value;
+      const price = +document.getElementById('priceInput').value || 0;
+      const vat = (+document.getElementById('vatInput').value || 0) / 100;
+      return mode==='TTC' ? (price / (1+vat)) : price;
+    }
+
+    function computeCosts(){
+      let total = 0;
+      const breakdown = [];
+      state.rows.forEach(r=>{
+        const qtyBase = toUnitBase(+r.qty||0, r.unit, r.per);
+        const cost = qtyBase * (+r.unitCost||0);
+        breakdown.push({id:r.id, label:r.label, qty:r.qty, unit:r.unit, per:r.per, unitCost:r.unitCost, qtyBase, cost, required:r.required, bounds:r.bounds});
+        total += cost;
+      });
+      return {total, breakdown};
+    }
+
+    function recompute(){
+      const {total, breakdown} = computeCosts();
+      const priceHT = currentPriceHT();
+      const ratio = priceHT>0 ? (total/priceHT)*100 : 0;
+      const delta = ratio - SETTINGS.target_ratio_pct;
+
+      // Affichage
+      document.getElementById('kpiCost').innerHTML = fmtEUR(total);
+      document.getElementById('kpiPriceHT').innerHTML = fmtEUR(priceHT);
+      document.getElementById('kpiRatio').innerHTML = fmtPct(ratio);
+      document.getElementById('kpiDelta').innerHTML = `${delta>=0?'+':''}${delta.toFixed(1).replace('.',',')} pt`;
+      document.getElementById('costTotalCell').innerHTML = fmtEUR(total);
+
+      // Ligne coût portion
+      breakdown.forEach(b=>{
+        const el = document.getElementById(`cost_${b.id}`);
+        if (el) el.textContent = fmtEUR(b.cost);
+      });
+
+      // Jauge
+      const fill = document.getElementById('gaugeFill');
+      const width = clamp(ratio,0,60);
+      fill.style.width = `${width}%`;
+      fill.style.background = ratio > SETTINGS.target_ratio_pct + SETTINGS.tolerance_pct
+        ? 'var(--bad)'
+        : (ratio < SETTINGS.target_ratio_pct - SETTINGS.tolerance_pct ? 'var(--warn)' : 'var(--ok)');
+
+      // Issues & conseils
+      renderIssuesAndAdvice(breakdown, total, priceHT, ratio, delta);
+    }
+
+    /**********************
+     * Conseils & issues (version sans PV chiffré)
+     **********************/
+function renderIssuesAndAdvice(breakdown, total, priceHT, ratio, delta){
+  const issues = [];
+  // 1) Ingrédients requis manquants
+  CATALOG.filter(x=>x.required).forEach(req=>{
+    if (!state.rows.some(r=>r.id===req.id)) issues.push({type:'bad', text:`Il manque l’ingrédient obligatoire « ${req.label} ».`});
+  });
+
+  // 2) Plages de grammage & heuristiques coût
+  breakdown.forEach(b=>{
+    const [min,max] = b.bounds;
+    const qtyBase = b.qtyBase;
+    if (isFinite(min) && qtyBase < min) issues.push({type:'warn', text:`${b.label} est sous-dosé (min ${formatQty(min, b.per)}).`});
+    if (isFinite(max) && qtyBase > max) issues.push({type:'warn', text:`${b.label} est surdosé (max ${formatQty(max, b.per)}).`});
+    if (b.unitCost>0 && (b.per==='kg' && b.unitCost<1 || b.per==='L' && b.unitCost<0.5)) {
+      issues.push({type:'warn', text:`Coût unitaire de ${b.label} étonnamment bas. Vérifiez la source.`});
+    }
+  });
+
+  // 3) Prix TTC renseigné → info
+  if (document.getElementById('priceMode').value==='TTC'){
+    const vat = (+document.getElementById('vatInput').value || 0)/100;
+    const price = +document.getElementById('priceInput').value || 0;
+    const ht = price/(1+vat);
+    issues.push({type:'ok', text:`Prix TTC détecté. Conversion : PV HT = ${fmtEUR(ht)} (TVA ${(vat*100).toFixed(0)} %).`});
+  }
+
+  // Conseils (sans afficher de prix cible numérique)
+  const advice = [];
+  if (priceHT<=0){
+    advice.push({type:'warn', text:'Renseignez un prix de vente (HT ou TTC) pour calculer un ratio.'});
+  } else if (breakdown.length===0){
+    advice.push({type:'warn', text:'Ajoutez au moins un ingrédient pour commencer le calcul.'});
+  } else {
+    // levier principal : coût le plus élevé
+    const top = [...breakdown].sort((a,b)=>b.cost - a.cost)[0];
+    const stepBase = top?.per==='kg' || top?.per==='L' ? 0.005 : 1; // 5 g / 5 ml / 1 pièce
+
+    if (ratio > SETTINGS.target_ratio_pct + SETTINGS.tolerance_pct){
+      // Ratio trop élevé → soit baisser le coût, soit AUGMENTER le prix (sans chiffrer)
+      advice.push({type:'bad', text:`Le ratio est trop élevé de ${Math.abs(delta).toFixed(1).replace('.',',')} pt.`});
+      advice.push({type:'bad', text:`• Stratégie prix : augmenter le prix de vente HT pour se rapprocher de la cible.`});
+      if (top){
+        const deltaCost = (top.unitCost * stepBase);
+        const ratioDrop = priceHT>0 ? (deltaCost/priceHT)*100 : 0;
+        advice.push({type:'bad', text:`• Stratégie coût : réduire ${top.label} de ${formatQty(stepBase, top.per)} ≈ -${fmtEUR(deltaCost)} → ratio -${ratioDrop.toFixed(1).replace('.',',')} pt.`});
+      }
+    } else if (ratio < SETTINGS.target_ratio_pct - SETTINGS.tolerance_pct){
+      // Ratio trop bas → soit augmenter la valeur perçue, soit BAISSER le prix (sans chiffrer)
+      advice.push({type:'warn', text:`Le ratio est en dessous de la cible de ${Math.abs(delta).toFixed(1).replace('.',',')} pt.`});
+      advice.push({type:'warn', text:`• Stratégie valeur : augmenter légèrement le grammage d’un ingrédient premium (qualité perçue).`});
+      advice.push({type:'warn', text:`• Stratégie prix : baisser légèrement le prix de vente HT pour se rapprocher de la cible.`});
+    } else {
+      advice.push({type:'ok', text:`Bravo ! Ratio dans la cible (${fmtPct(ratio)}). Assurez-vous que les grammages sont cohérents et justifiés.`});
+    }
+  }
+
+  // RENDER
+  const ulIssues = document.getElementById('issuesList');
+  ulIssues.innerHTML='';
+  (issues.length? issues : [{type:'ok', text:'Aucune anomalie détectée pour l’instant.'}]).forEach(it=>{
+    const li=document.createElement('li'); li.className=it.type; li.textContent=it.text; ulIssues.appendChild(li);
+  });
+
+  const ulAdvice = document.getElementById('adviceList');
+  ulAdvice.innerHTML='';
+  advice.forEach(a=>{
+    const li=document.createElement('li'); li.className=a.type; li.textContent=a.text; ulAdvice.appendChild(li);
+  });
+}
+
+    function formatQty(qBase, per){
+      if (per==='kg'){ if (qBase<1) return `${(qBase*1000).toFixed(0)} g`; return `${qBase.toFixed(3)} kg`; }
+      if (per==='L'){ if (qBase<1) return `${(qBase*1000).toFixed(0)} ml`; return `${qBase.toFixed(3)} L`; }
+      return `${qBase.toFixed(0)} pc`;
+    }
+
+    /**********************
+     * Validation & scoring
+     **********************/
+    function onValidate(){
+      const {total, breakdown} = computeCosts();
+      const priceHT = currentPriceHT();
+      const ratio = priceHT>0 ? (total/priceHT)*100 : 0;
+      const delta = Math.abs(ratio - SETTINGS.target_ratio_pct);
+
+      let score=0, status='';
+      const hasCritical = document.getElementById('issuesList').querySelector('.bad') !== null;
+      const hasWarn = document.getElementById('issuesList').querySelector('.warn') !== null;
+
+      if (delta <= SETTINGS.tolerance_pct && !hasCritical && !hasWarn){ score=100; status='Cible atteinte, marge préservée.'; }
+      else if (delta <= SETTINGS.tolerance_pct && !hasCritical){ score=80; status='Ratio OK, quelques détails à affiner.'; }
+      else if (delta <= 2.0 && !hasCritical){ score=60; status='Proche de la cible, corrigez les points signalés.'; }
+      else { score=40; status='Hors cible : revoyez grammages, substitutions ou prix de vente.'; }
+
+      const lines = [];
+      lines.push(`Prix de vente HT : ${fmtEUR(priceHT)}`);
+      lines.push(`Coût matière total : ${fmtEUR(total)}`);
+      lines.push(`Ratio : ${fmtPct(ratio)} (cible ${SETTINGS.target_ratio_pct} %)`);
+      lines.push('');
+      lines.push('Répartition par ingrédient :');
+      breakdown.forEach(b=>{
+        lines.push(`- ${b.label} : ${b.qty} ${b.unit} × ${fmtEUR(b.unitCost)} / ${b.per} → ${fmtEUR(b.cost)}`);
+      });
+
+      document.getElementById('scoreValue').textContent = `${score} / 100`;
+      document.getElementById('statusValue').textContent = status;
+      document.getElementById('detailPre').textContent = lines.join('\n');
+      document.getElementById('summaryCard').style.display = 'block';
+      window.scrollTo({top: document.getElementById('summaryCard').offsetTop - 16, behavior:'smooth'});
+    }
+
+    /**********************
+     * Actions rapides
+     **********************/
+    function runQuickActions(){
+      const {breakdown} = computeCosts();
+      if (breakdown.length===0) { alert("Ajoutez des ingrédients d’abord."); return; }
+      const priceHT = currentPriceHT();
+
+      const top = [...breakdown].sort((a,b)=>b.cost-a.cost)[0];
+      const step = top.per==='kg' || top.per==='L' ? 5 : 1; // 5 g / 5 ml / 1 pc
+
+      const row = state.rows.find(r=>r.id===top.id);
+      if (!row) return;
+
+      const confirmTxt =
+        `Action rapide : -${step}${top.per==='kg'?' g': top.per==='L'?' ml':' pc'} sur ${top.label}\n\n`+
+        `Souhaitez-vous appliquer cette réduction de grammage et recalculer ?`;
+      if (confirm(confirmTxt)){
+        if (row.per==='kg' && row.unit==='g') row.qty = Math.max(0, (+row.qty||0) - step);
+        else if (row.per==='L' && row.unit==='ml') row.qty = Math.max(0, (+row.qty||0) - step);
+        else row.qty = Math.max(0, (+row.qty||0) - 1);
+
+        renderTable();
+        recompute();
+      }
+    }
+
+    // Init
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
